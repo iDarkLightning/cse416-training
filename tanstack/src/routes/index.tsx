@@ -1,20 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState, useEffect } from 'react'
 
 export const Route = createFileRoute('/')({
+  loader: async () => {
+    const data = await fetch('http://localhost:3000/api/logs').then((res) =>
+      res.json(),
+    )
+
+    return data as { _id: string; query: string; createdAt: string }[]
+  },
   component: App,
 })
 
 function App() {
-  const [data, setData] = useState<
-    { _id: string; query: string; createdAt: string }[]
-  >([])
-
-  useEffect(() => {
-    fetch('/api/logs')
-      .then((res) => res.json())
-      .then((json) => setData(json))
-  }, [])
+  const data = Route.useLoaderData()
 
   return (
     <main className="flex items-center justify-center h-screen">
